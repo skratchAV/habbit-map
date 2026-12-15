@@ -1,0 +1,43 @@
+.wrap { position: relative; }
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 16px;
+}
+.list {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / .16);
+}
+.opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.hi { background: var(--card); outline: 1px solid var(--line); }
+.taken { color: var(--mute); cursor: default; }
+.taken small, .create kbd { font-size: 13px; color: var(--mute); }
+.create { justify-content: flex-start; background: var(--card); }
+.create b { font-weight: 700; }
+.create kbd { margin-left: auto; font-family: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }

@@ -1,0 +1,91 @@
+.board { position: relative; }
+.frame { position: relative; }
+.svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--board);
+  border-radius: 14px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: move;
+}
+.outline { fill: none; stroke: var(--ink); stroke-width: .06; stroke-linecap: square; }
+.active { cursor: grab; }
+.dragging { cursor: grabbing; }
+.active rect { stroke: var(--acc); stroke-width: .07; }
+.activeOutline {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: .12;
+  stroke-linecap: square;
+  stroke-dasharray: .3 .18;
+  animation: run 1.2s linear infinite;
+}
+.bad .activeOutline { stroke: var(--bad); }
+.bad rect { opacity: .7; }
+@keyframes run { to { stroke-dashoffset: -.96; } }
+@media (prefers-reduced-motion: reduce) { .activeOutline { animation: none; } }
+.emptyText { fill: var(--mute); text-anchor: middle; font-family: Manrope, sans-serif; }
+
+.zoom {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zoom button {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .08);
+}
+.zoom .fit { font-size: 12px; }
+.zoom button:hover { border-color: var(--ink); }
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.tools { display: flex; gap: 10px; align-items: center; flex: 1 1 320px; }
+.btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.hint { font-size: 13px; color: var(--mute); }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mute); }
+.scale i {
+  display: block;
+  width: 140px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, hsl(0 85% 52%) 0%, hsl(50 85% 50%) 33.3%, hsl(130 62% 40%) 100%);
+}
+
+@media (max-width: 600px) {
+  .svg { border-radius: 10px; }
+  .zoom { right: 8px; top: 8px; }
+  .zoom button { width: 40px; height: 40px; }
+  .tools { flex-basis: 100%; }
+  .scale i { width: 110px; }
+}

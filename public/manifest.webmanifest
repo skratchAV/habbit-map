@@ -1,0 +1,14 @@
+{
+  "name": "Карта привычек",
+  "short_name": "Привычки",
+  "description": "Трекер привычек в виде карты из квадратиков",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#15171a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
