@@ -3,8 +3,11 @@ import styles from './App.module.css';
 import Board from './components/Board.jsx';
 import HabitInput from './components/HabitInput.jsx';
 import TaskList from './components/TaskList.jsx';
+import TestPage from './components/TestPage.jsx';
+import { BulbIcon, CalendarIcon, CheckIcon, DoneIcon, HistoryIcon, InfoIcon, MoonIcon, SunIcon, Trophy } from './components/Icons.jsx';
+import { useTheme } from './lib/theme.js';
 import { loadState, saveState } from './lib/storage.js';
-import { addItem, emptyState, endDay } from './lib/day.js';
+import { addItem, endDay } from './lib/day.js';
 import { addDays, humanDay, localDay, norm } from './lib/date.js';
 import { colorFor } from './lib/colors.js';
 
@@ -15,15 +18,13 @@ const plural = (n, one, few, many) => {
   return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
 };
 
-const SAMPLE = [
-  ['Зарядка', 0.9], ['Чтение 20 минут', 0.8], ['Вода 2 литра', 0.75], ['Медитация', 0.55],
-  ['Прогулка', 0.45], ['Английский', 0.4], ['Без сахара', 0.3], ['Сон до 23:00', 0.25], ['Растяжка', 0.15],
-];
+/** The test page lives at …/test (or #/test where the host has no SPA fallback). */
+const isTestRoute = () => /\/test\/?$/.test(window.location.pathname) || window.location.hash === '#/test';
 
 export default function App() {
   const [s, setS] = useState(null);
   const [, tick] = useState(0);
-  const [armed, setArmed] = useState(0);
+  const { dark, toggle: toggleTheme } = useTheme();
   const [online, setOnline] = useState(() => navigator.onLine);
   const loaded = useRef(false);
 
@@ -41,7 +42,13 @@ export default function App() {
     window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
-  useEffect(() => { const i = setInterval(() => tick((n) => n + 1), 60000); return () => clearInterval(i); }, []);
+  useEffect(() => {
+    const i = setInterval(() => tick((n) => n + 1), 60000);
+    const nav = () => tick((n) => n + 1);
+    window.addEventListener('hashchange', nav);
+    window.addEventListener('popstate', nav);
+    return () => { clearInterval(i); window.removeEventListener('hashchange', nav); window.removeEventListener('popstate', nav); };
+  }, []);
 
   const today = s ? localDay(s.offset) : '';
   const inToday = useMemo(() => new Set(s ? [...s.todo, ...s.done].map((i) => norm(i.text)) : []), [s]);
@@ -49,6 +56,18 @@ export default function App() {
   if (!s) return <p className={styles.loading}>Загрузка карты привычек…</p>;
 
   const update = (fn) => setS((prev) => fn(prev));
+  const themeBtn = (
+    <button
+      type="button"
+      className={styles.themeBtn}
+      onClick={toggleTheme}
+      aria-label={dark ? 'Включить светлую тему' : 'Включить тёмную тему'}
+      title={dark ? 'Светлая тема' : 'Тёмная тема'}
+    >
+      {dark ? <SunIcon /> : <MoonIcon />}
+    </button>
+  );
+  if (isTestRoute()) return <TestPage state={s} update={update} newId={newId} themeBtn={themeBtn} />;
   const toggle = (id, toDone) => update((p) => {
     const from = toDone ? p.todo : p.done;
     const item = from.find((i) => i.id === id);
@@ -73,21 +92,6 @@ export default function App() {
       ? 'День уже завершён. Завтра эти привычки продолжат серию.'
       : 'Был пропуск, поэтому серии начнутся заново. Нажмите на привычку, чтобы добавить её на сегодня.';
 
-  const demo = () => update((p) => {
-    let st = { ...emptyState(), offset: p.offset };
-    for (let d = -14; d < 0; d++) {
-      let next = st;
-      for (const [name, w] of SAMPLE) if (Math.random() < w) next = addItem(next, name, newId());
-      st = endDay({ ...next, done: next.todo, todo: [] }, localDay(p.offset, d));
-    }
-    return st;
-  });
-  const reset = () => {
-    if (Date.now() - armed > 4000) { setArmed(Date.now()); return; }
-    setArmed(0);
-    update((p) => ({ ...emptyState(), offset: p.offset }));
-  };
-
   return (
     <>
       <header className={styles.header}>
@@ -98,6 +102,7 @@ export default function App() {
           <span><b>{s.habits.length}</b>{plural(s.habits.length, 'привычка', 'привычки', 'привычек')}</span>
           <span><b>{best}</b>лучшая серия, дн.</span>
           <span><b>{green}</b>зелёных (10+ дней)</span>
+          {themeBtn}
         </div>
       </header>
       <main className={styles.main}>
@@ -108,7 +113,11 @@ export default function App() {
         />
         <div className={styles.side}>
           <section className={styles.card}>
-            <h2 className={styles.h2}>Сегодня <small>{humanDay(today)}</small></h2>
+            <header className={styles.cardHead}>
+              <CalendarIcon className={styles.headIcon} />
+              <h2 className={styles.h2}>Сегодня</h2>
+              <small className={styles.aside}>{humanDay(today)}</small>
+            </header>
             <HabitInput
               habits={s.habits}
               inToday={inToday}
@@ -119,12 +128,16 @@ export default function App() {
               checked={false}
               onToggle={(id) => toggle(id, true)}
               onRemove={remove}
-              empty="Список пуст. Выберите привычку из списка или впишите новую."
+              empty={<><BulbIcon className={styles.noteIcon} />Список пуст. Выберите привычку из списка или впишите новую.</>}
             />
           </section>
           {lastKeys.length > 0 && (
             <section className={styles.card}>
-              <h2 className={styles.h2}>{lastTitle} <small>серия, дней подряд</small></h2>
+              <header className={styles.cardHead}>
+                <HistoryIcon className={styles.headIcon} />
+                <h2 className={styles.h2}>{lastTitle}</h2>
+                <small className={styles.aside}>серия, дней подряд</small>
+              </header>
               <div className={styles.chips}>
                 {lastKeys.map(([k, n]) => {
                   const taken = inToday.has(k);
@@ -143,25 +156,32 @@ export default function App() {
                   );
                 })}
               </div>
-              <p className={styles.note}>{lastNote}</p>
+              <p className={styles.note}><InfoIcon className={styles.noteIcon} />{lastNote}</p>
             </section>
           )}
           <section className={styles.card}>
-            <h2 className={styles.h2}>
-              Выполнено
-              {s.done.length > 0 && <small>{s.done.length} {plural(s.done.length, 'пункт', 'пункта', 'пунктов')}</small>}
-            </h2>
+            <header className={styles.cardHead}>
+              <DoneIcon className={styles.headIcon} />
+              <h2 className={styles.h2}>Выполнено</h2>
+              {s.done.length > 0 && <small className={styles.aside}>{s.done.length} {plural(s.done.length, 'пункт', 'пункта', 'пунктов')}</small>}
+            </header>
             <TaskList
               items={s.done}
               checked
               onToggle={(id) => toggle(id, false)}
               onRemove={remove}
               empty="Отметьте пункт галочкой, и он появится здесь."
+              center
             />
-            <button className={styles.endBtn} type="button" disabled={ended} onClick={() => update((p) => endDay(p, today))}>
-              {ended ? 'День завершён' : 'Завершить день'}
-            </button>
+            <div className={styles.endRow}>
+              <Trophy className={styles.trophy} />
+              <button className={styles.endBtn} type="button" disabled={ended} onClick={() => update((p) => endDay(p, today))}>
+                <CheckIcon />
+                {ended ? 'День завершён' : 'Завершить день'}
+              </button>
+            </div>
             <p className={styles.note}>
+              <InfoIcon className={styles.noteIcon} />
               {ended
                 ? 'Следующее завершение будет доступно завтра. Отмеченное сейчас попадёт в карту завтра.'
                 : s.done.length
@@ -169,19 +189,6 @@ export default function App() {
                   : 'Можно завершить день и без отметок: новая фигура просто прирастёт к карте.'}
             </p>
           </section>
-          <details className={styles.dev}>
-            <summary>Тестовый режим</summary>
-            <div className={styles.devTools}>
-              <button className={styles.mini} type="button" onClick={() => update((p) => ({ ...p, offset: p.offset + 1 }))}>
-                Перейти к следующему дню
-              </button>
-              <button className={styles.mini} type="button" onClick={demo}>Пример за 14 дней (заменит данные)</button>
-              <button className={styles.mini} type="button" onClick={reset}>
-                {armed ? 'Точно стереть? Нажмите ещё раз' : 'Стереть всё'}
-              </button>
-            </div>
-            {s.offset > 0 && <p className={styles.note}>Сдвиг дат: +{s.offset} дн.</p>}
-          </details>
         </div>
       </main>
     </>

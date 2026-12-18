@@ -1,13 +1,21 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #101214);
-  --ink: light-dark(#15171a, #eef0f2);
-  --mute: light-dark(#5d636b, #a1a8b0);
-  --board: light-dark(#f1f2f0, #191c1f);
-  --grid: light-dark(#dfe1dd, #262a2e);
-  --line: light-dark(#d9dbd7, #2c3034);
-  --card: light-dark(#f7f7f5, #16191c);
-  --acc: light-dark(#2350ff, #82a0ff);
+  --bg: light-dark(#f6f6fb, #0f1017);
+  --ink: light-dark(#1b1d3a, #ecedf7);
+  --mute: light-dark(#5f6380, #a3a7c2);
+  --board: light-dark(#eeeef4, #171925);
+  --grid: light-dark(#dcdde8, #252838);
+  --line: light-dark(#e4e4f2, #2a2d40);
+  --panel: light-dark(#ffffff, #14161f);
+  --card: light-dark(#f8f8fe, #1a1c29);
+  --field: light-dark(#ffffff, #11131c);
+  --acc: light-dark(#5b4ff0, #8f86ff);
+  --acc-soft: light-dark(#ebe9fe, #262445);
+  --on-acc: light-dark(#ffffff, #11112a);
+  --ok: light-dark(#3cb46a, #3fbf70);
+  --btn: light-dark(#17171c, #ecedf7);
+  --on-btn: light-dark(#ffffff, #111219);
+  --shadow: light-dark(0 1px 2px rgb(27 29 58 / .04), 0 1px 2px rgb(0 0 0 / .3));
   --bad: #e5372c;
 }
 :root[data-theme='light'] { color-scheme: light; }

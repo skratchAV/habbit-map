@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import styles from './HabitInput.module.css';
 import { norm } from '../lib/date.js';
+import { PlusIcon } from './Icons.jsx';
 
 /**
  * Text field with a dropdown of every habit entered before (unique) and
@@ -46,6 +47,7 @@ export default function HabitInput({ habits, inToday, onAdd }) {
 
   return (
     <div className={styles.wrap}>
+      <PlusIcon className={styles.plus} />
       <input
         ref={inputRef}
         id="habit-input"

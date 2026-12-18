@@ -1,7 +1,7 @@
 import styles from './TaskList.module.css';
 
-export default function TaskList({ items, checked, onToggle, onRemove, empty }) {
-  if (!items.length) return <p className={styles.empty}>{empty}</p>;
+export default function TaskList({ items, checked, onToggle, onRemove, empty, center = false }) {
+  if (!items.length) return <p className={center ? `${styles.empty} ${styles.center}` : styles.empty}>{empty}</p>;
   return (
     <ul className={styles.list}>
       {items.map((it) => (
